@@ -22,7 +22,8 @@ def validate_target(value: str | Path) -> Path:
     path = raw.resolve(strict=True)
     protected = [Path.home(), Path(__file__).resolve().parent]
     if getattr(sys, 'frozen', False):
-        protected.append(Path(sys.executable).resolve().parent)
+        # Protect the executable and its ancestors, not unrelated sibling files.
+        protected.append(Path(sys.executable).resolve())
     for name in ('WINDIR', 'SystemRoot', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramData'):
         if os.environ.get(name):
             protected.append(Path(os.environ[name]).resolve())

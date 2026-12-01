@@ -30,6 +30,18 @@ class SafetyTests(unittest.TestCase):
                     with self.subTest(p=p), self.assertRaises(ValueError):
                         validate_target(p)
 
+    def test_packaged_program_allows_sibling_files_and_folders(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = Path(d) / 'NaiwaDeleter.exe'
+            exe.touch()
+            ordinary = Path(d) / 'ordinary.txt'
+            ordinary.touch()
+            folder = Path(d) / 'ordinary-folder'
+            folder.mkdir()
+            with patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', str(exe)):
+                self.assertEqual(validate_target(ordinary), ordinary.resolve())
+                self.assertEqual(validate_target(folder), folder.resolve())
+
     def test_system_descendant_and_ancestor(self):
         with tempfile.TemporaryDirectory() as d:
             system = Path(d) / 'system'
