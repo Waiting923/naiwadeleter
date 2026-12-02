@@ -4,6 +4,7 @@ import Foundation
 enum MonsterScenePhase: Equatable, Sendable {
   case targeting
   case walking
+  case pointingAtFile
   case awaitingConfirmation
   case eating
   case squatting
@@ -22,29 +23,30 @@ struct SpriteSheetAsset: Equatable, Sendable {
     CGSize(width: height * sourceFrameSize.width / sourceFrameSize.height, height: height)
   }
 
-  static let walk = naiwa("walk", frames: 8)
-  static let idle = naiwa("idle", frames: 3)
-  static let lookAround = naiwa("look-around", frames: 1)
-  static let eat = naiwa("eat", frames: 5)
-  static let squat = naiwa("squat", frames: 8)
+  static let walk = naiwa("walk", rows: 2)
+  static let idle = naiwa("idle")
+  static let lookAround = naiwa("look-around")
+  static let pointFile = naiwa("point-file")
+  static let eat = naiwa("eat")
+  static let squat = naiwa("squat")
   static let laugh = naiwa("laugh", columns: 5, rows: 5)
-  static let run = naiwa("run", frames: 8)
+  static let run = naiwa("run")
 
-  private static func naiwa(_ name: String, frames: Int) -> SpriteSheetAsset {
-    naiwa(name, columns: frames, rows: 1)
-  }
-
-  private static func naiwa(_ name: String, columns: Int, rows: Int) -> SpriteSheetAsset {
+  private static func naiwa(_ name: String, columns: Int = 4, rows: Int = 4) -> SpriteSheetAsset {
     SpriteSheetAsset(
       resourceName: "naiwa-\(name)",
       columns: columns,
       rows: rows,
-      sourceFrameSize: CGSize(width: 160, height: 208)
+      sourceFrameSize: CGSize(width: 384, height: 416)
     )
   }
 }
 
 struct SpriteAnimation: Equatable, Sendable {
+  static let eatingFrameIndices = Array(0...12)
+    + Array(repeating: [8, 9, 10, 11, 12, 11, 10, 9], count: 2).flatMap { $0 }
+    + [13, 14, 15]
+
   let asset: SpriteSheetAsset
   let frameIndices: [Int]
   let framesPerSecond: Double

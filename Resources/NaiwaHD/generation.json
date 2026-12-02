@@ -1,0 +1,101 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "name": "walk",
+      "source": "Source/naiwa-walk-face-angle-white.png",
+      "columns": 4,
+      "rows": 2,
+      "prompt": "Edit image 1, the NEW 3D Naiwa eight-frame walking sheet. Image 2 is the original walking strip and supplies the desired HEAD/FACE YAW ANGLE. Change ONLY the head and face orientation in ALL eight poses: rotate the face about 10-15 degrees TOWARD THE VIEWER compared with image1, so it is a slightly more frontal right-facing three-quarter view like the original. The FAR olive-green eye must be clearly visible as a smaller foreshortened eye, approximately one third to one half the width of the near eye, rather than a thin dark sliver on the right silhouette. Bring the small mouth slightly inward onto the visible front plane of the face so it looks subtly toward the viewer while still facing and walking screen RIGHT. Keep the near-eye size and muted olive-green iris color, dark pupils, neutral expression, original head width/height and elongated rounded shape. The slight new yaw must be IDENTICAL across all eight frames: do not animate head turning or bobbing. Keep EVERY body, torso, cream belly, arm, hand, leg, foot, tail, their poses and locations, their relative proportions, overall scale and floor baseline exactly as in image1. Preserve new high-resolution smooth 3D materials and lighting. Exactly eight figures in the same 4-column by 2-row grid. Pure white background, full-body inside each equal cell with padding. No shadows, text, grids, additional limbs, blur or trails. The change should be subtle, recognizable as the same walking animation, with just the face angled slightly more toward the audience. Preserve the eight-frame original limb sequence completely.",
+      "workspaceSource": "Source/naiwa-walk-face-angle-white.png",
+      "frameCount": 8,
+      "generator": "built-in image_gen",
+      "framesPerSecond": 8,
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-53f327b7-1665-4a42-93f3-99588fbd83cd.png",
+      "poseReference": "Source/naiwa-walk-original.png"
+    },
+    {
+      "name": "idle",
+      "source": "Source/naiwa-idle-white.png",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "Use case: stylized-concept. Production desktop animation asset. Match the exact same yellow Naiwa 3D character in reference 1, same small green eyes, tall round continuous head, chubby pear torso with cream belly, short thick arms, brown hands and feet, tiny tail. Preserve recognizable original proportions, head-to-body ratio, material, soft studio lighting, fixed orthographic camera. Clean polished high-detail 3D CGI, full-body, sharp smooth silhouette. Pure uniform WHITE background, no ground shadow, no text or grid lines or borders. Precisely 4 columns x 4 rows, exactly sixteen full-body poses, equal cells, left-to-right then top-to-bottom. Character stays centered at identical scale and floor baseline inside each cell with 8% padding, feet fully inside cell. This is ONE consistent rigged character rendered at successive moments, ensure pose continuity and stable body shape. 16 consecutive frames of a seamless QUIET IDLE BREATHING loop. 3/4 view facing screen RIGHT, arms relaxed near belly. Subtle inhale then exhale, tiny torso movement, blink gently in frames 7-9, neutral friendly closed mouth. First and last poses blend seamlessly. No walking or moving feet.",
+      "frameCount": 16,
+      "workspaceSource": "Source/naiwa-idle-white.png",
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-e1cfb8cd-bc27-429f-9d87-27b938015052.png"
+    },
+    {
+      "name": "look-around",
+      "source": "Source/naiwa-look-around-white.png",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "Use case: stylized-concept. Production desktop animation asset. Match the exact same yellow Naiwa 3D character in reference 1, same small green eyes, tall round continuous head, chubby pear torso with cream belly, short thick arms, brown hands and feet, tiny tail. Preserve recognizable original proportions, head-to-body ratio, material, soft studio lighting, fixed orthographic camera. Clean polished high-detail 3D CGI, full-body, sharp smooth silhouette. Pure uniform WHITE background, no ground shadow, no text or grid lines or borders. Precisely 4 columns x 4 rows, exactly sixteen full-body poses, equal cells, left-to-right then top-to-bottom. Character stays centered at identical scale and floor baseline inside each cell with 8% padding, feet fully inside cell. This is ONE consistent rigged character rendered at successive moments, ensure pose continuity and stable body shape. 16 consecutive frames of WAITING FOR CONFIRMATION, LOOKING AROUND while standing, 3/4 body facing screen RIGHT toward a file. Reference 2 supplies the recognizable standing pose, one hand near chin and other forearm across belly. Subtle curious head rotation a few degrees toward RIGHT and back, tiny eye movements and blink, weight shift and breathing. Keep body planted and same height. Last pose smoothly returns to first, don't turn away to left.",
+      "frameCount": 16,
+      "workspaceSource": "Source/naiwa-look-around-white.png",
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-0c0c2478-1b69-4024-be28-ce30c6c3dccc.png"
+    },
+    {
+      "name": "point-file",
+      "source": "Source/naiwa-point-file-tilt45-white.png",
+      "workspaceSource": "Source/naiwa-point-file-tilt45-white.png",
+      "columns": 4,
+      "rows": 4,
+      "sequence": {
+        "after": "walk",
+        "action": "turn-to-viewer-and-point-at-file",
+        "holdFrameIndex": 15,
+        "targetDirection": "screen-right",
+        "gazeDirection": "camera",
+        "headTiltDegrees": 45
+      },
+      "prompt": "Edit the supplied existing Naiwa production 3D sprite sheet. Keep EXACTLY the same 4-column x 4-row sixteen equal-cell layout, white background, full-body poses, character identity, muted olive green eyes, brown hands and feet, cream belly, body proportions, camera, lighting, sharp render quality, and all hand/arm/leg/body poses. Change ONLY the head/upper-neck articulation: while turning to face directly at the viewer and pointing screen-right, progressively TILT THE HEAD TOWARD SCREEN RIGHT by 45 DEGREES (clockwise roll as seen by viewer), like a curious deadpan head cock. This is a lateral EAR-TOWARD-SHOULDER HEAD ROLL, NOT turning/yaw to the right and NOT leaning the body. Both eyes and tiny straight mouth rotate with the skull; eye-line becomes a clear approximately 45-degree descending diagonal from screen left to screen right. Gaze remains directed straight toward camera/user with blank vacant expression. Torso and belly stay vertical, feet stay planted, pointing arm stays horizontal toward screen right unchanged. Frames1-4 retain original head roll 0 degrees as face turns to viewer; frames5-8 smoothly tilt roll 10,20,30,40 degrees respectively; frames9-16 hold full45degree screen-right head tilt, identical head orientation across held frames. Anatomically plausible supple neck blends into existing yellow torso, no detached head seam. Do not rotate the full character or entire frame. Preserve skull width/height, eye material and spacing, mouth size, body and limb lengths. Do not enlarge head or inflate torso. Head center may move a little toward right as it pivots naturally at base of neck, but preserve body location, scale and floor baseline; generous padding and all fingertips/feet inside each cell. No text, grid lines, props, ground shadows, blur, ghost limbs. Keep pure uniform WHITE background for production matting.",
+      "frameCount": 16,
+      "refinement": "Refine this sprite sheet ONLY the head tilt. Current final poses head roll is only about30degrees. Increase it to a CLEAR45DEGREES CLOCKWISE TOWARD SCREEN RIGHT in frames9-16 (bottom two rows): the SCREEN-RIGHT EYE CENTER MUST BE LOWER by exactly the SAME DISTANCE as its horizontal separation from the SCREEN-LEFT EYE CENTER, giving a 45degree eye line, not a 30degree eye line. Rotate the entire skull, BOTH eyes and closed neutral mouth together about base of neck; do NOT just move eyes. Mouth line also45degrees downward toward right. Keep blank direct-to-camera stare. Body must remain upright, horizontal finger pointing right, same arms, legs, feet, body proportions, cream belly, brown hands/feet, character material, scale, camera, framing and white background as supplied. Only bend upper neck and head. Preserve frames1-4, in frames5-8 progressively blend toward final45degree tilt. Exactly same4x4grid16figures, fixed planted feet and torso. Final8 head poses identical. Do not change anything else.",
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-480baaeb-b629-400f-8ac4-022dac141752.png",
+      "finalRefinement": "Correct this image's HEAD ROLL ONLY. Final head tilt is currently TOO STRONG, about60degrees clockwise. Reduce final head tilt by15degrees counterclockwise to EXACTLY45degrees clockwise from upright. For last8poses, both eye centers must have EQUAL horizontal and vertical separation. Currently eye center vertical separation exceeds horizontal; move the skull naturally back15degrees counterclockwise so eye line is45degrees. Rotate entire head and face together, NOT just eye placement. Keep looking straight toward camera, blank expression, body upright and arm pointing right horizontally. Do not alter character body proportions, feet or belly. Preserve first4poses unchanged and adjust middle4poses smoothly leading into final45degree tilt. Same precise4x4 sixteen full-body equal-cell sprite sheet, purewhite background, same framing, scale, clean3D materials, model, no text/shadows/borders. Identical final head angle in last8poses."
+    },
+    {
+      "name": "eat",
+      "source": "Source/naiwa-eat-cheeks-white.png",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "Use case: stylized-concept. Production desktop animation asset. Match the exact same yellow Naiwa 3D character in reference 1, same small green eyes, tall round continuous head, chubby pear torso with cream belly, short thick arms, brown hands and feet, tiny tail. Preserve recognizable original proportions, head-to-body ratio, material, soft studio lighting, fixed orthographic camera. Clean polished high-detail 3D CGI, full-body, sharp smooth silhouette. Pure uniform WHITE background, no ground shadow, no text or grid lines or borders. Precisely 4 columns x 4 rows, exactly sixteen full-body poses, equal cells, left-to-right then top-to-bottom. Character stays centered at identical scale and floor baseline inside each cell with 8% padding, feet fully inside cell. This is ONE consistent rigged character rendered at successive moments, ensure pose continuity and stable body shape. 16 consecutive frames of real EATING AND CHEWING, body and face oriented toward screen RIGHT. Reference 2 is only identity reference, invent a convincing eating action. Frames1-3 stand mouth closed then lean face slightly RIGHT; frames4-6 open mouth FORWARD toward right into a clear dark oval ready to swallow a file; frames7-8 close mouth and swallow with small throat/belly motion; frames9-14 closed-mouth small rhythmic jaw and cheeks CHEWING; frames15-16 contented neutral smile back to standing. Arms relaxed low or one hand near belly, never hold head, never tip head back laughing. No food, paper or props drawn in sheet; the app supplies the file.",
+      "frameCount": 16,
+      "workspaceSource": "Source/naiwa-eat-cheeks-white.png",
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-4849f3ce-3bf8-47ab-9646-028882f47f6b.png"
+    },
+    {
+      "name": "squat",
+      "source": "Source/naiwa-squat-white.png",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "Use case: stylized-concept. Production desktop animation asset. Match the exact same yellow Naiwa 3D character in reference 1, same small green eyes, tall round continuous head, chubby pear torso with cream belly, short thick arms, brown hands and feet, tiny tail. Preserve recognizable original proportions, head-to-body ratio, material, soft studio lighting, fixed orthographic camera. Clean polished high-detail 3D CGI, full-body, sharp smooth silhouette. Pure uniform WHITE background, no ground shadow, no text or grid lines or borders. Precisely 4 columns x 4 rows, exactly sixteen full-body poses, equal cells, left-to-right then top-to-bottom. Character stays centered at identical scale and floor baseline inside each cell with 8% padding, feet fully inside cell. This is ONE consistent rigged character rendered at successive moments, ensure pose continuity and stable body shape. Exactly sixteen consecutive frames of one SQUAT DOWN, HOLD, THEN STAND UP action. Body in 3/4 view facing screen RIGHT, same neutral pose as the walking character at start and end. Frames1-3 standing then bend knees; frames4-6 lower belly and hips while hands come onto knees; frames7-11 HOLD a deep visibly low squat with rear lowered, subtle breathing; frames12-16 gradually straighten legs and return to original standing. Keep feet planted at same baseline, scale identical across cells, head drops naturally during squat, do NOT scale a full standing figure smaller. Reference2 supplies squat action only. No props, no poop or objects; the app adds that effect.",
+      "frameCount": 16,
+      "workspaceSource": "Source/naiwa-squat-white.png",
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-ba81201f-cbdd-4246-a3fd-aa60e7c0cf6a.png"
+    },
+    {
+      "name": "laugh",
+      "source": "Source/naiwa-laugh-original-matched-white.png",
+      "columns": 5,
+      "rows": 5,
+      "prompt": "Edit production 3D animation sprites. Image 1 is authoritative exact 25-frame original LAUGHTER motion, facial expression, hand placement, facing angle and timing storyboard, read left to right then top to bottom. Image 2 is current newer character MODEL and render-quality reference only. Rebuild image 1's 25 poses one-for-one using image 2's same yellow Naiwa model, elongated head/pear torso proportions, cream belly, brown hands/feet, muted olive green irises. This is an exact motion restoration, NOT a different laughing interpretation. Output EXACTLY 5 columns by 5 rows, 25 full-body frames in equal square cells, clean pure WHITE background, no text/borders/shadows. Same camera, scale, body geometry, foot placement across cells. Copy original image1 facing angle (slightly toward screen-left/front), head tilt, torso bend and expression for EACH corresponding cell. Frames1-2: head tipped back, mouth wide open laughing, eyes squeezed shut, hands on upper belly. Frames3-4: lean forward slightly while both hands rise toward sides of head, open grin and squeezed eyes. Frames5-15: BOTH PALMS ON TOP/SIDES OF HEAD, elbows raised sideways, eyes tightly crescent closed, huge laughing open mouth showing upper teeth and dark mouth with tongue, knees gently flexing, subtle original head/shoulder/belly laughter oscillation. Frame16 hands begin lowering from head. Frame17 hands midway lowering. Frames18-21 hands together over lower belly, eyes still squeezed closed, wide open laughing mouth. Frames22-24 eyes open progressively with olive iris while continuing open-mouth laugh, hold belly. Frame25 head/torso bend forward slightly, eyes open, hands together on lower belly, mouth still open laugh. No neutral lead-in or closed-mouth neutral ending, original stays laughing all25frames. Match each exact reference pose; do not omit raised-arms/head-holding section. Preserve model identity and proportions from image2, avoid shrinking head or limbs, changing body size, camera movements, extra fingers, ghost limbs. Polished sharp high-resolution 3D rendering; centered complete silhouette with 8% padding per cell, no cropping.",
+      "frameCount": 25,
+      "workspaceSource": "Source/naiwa-laugh-original-matched-white.png",
+      "frames": 25,
+      "framesPerSecond": 11.11111111111111,
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-fb129377-8f66-4389-b9b7-2712fef9991c.png",
+      "poseReference": "Source/naiwa-laugh-original.gif"
+    },
+    {
+      "name": "run",
+      "source": "Source/naiwa-run-arms-white.png",
+      "columns": 4,
+      "rows": 4,
+      "prompt": "Use case: precise-object-edit. Edit the supplied 16-frame 4-column x 4-row Naiwa running sprite sheet. Fix ONLY BOTH ARMS AND HANDS so that BOTH arms execute a clear natural alternating RUNNING ARM SWING. Keep the same exact yellow 3D character, body proportions, green eyes, cream belly, brown hands/feet, tiny tail, body tilt, head, legs, white background, studio lighting, fixed camera, cell placement and scale. All frames face screen LEFT. The existing far-side fist is wrongly stuck in front of the belly in all sixteen frames; it MUST move through a complete forward/backward arc. BOTH arms bend at the elbows about 80-100 degrees and swing opposite each other and opposite their same-side leg. ONE seamless complete running cycle in sixteen distinct evenly timed poses, chronological left-to-right then top-to-bottom. Frame1 near arm BACK toward screen RIGHT with elbow behind ribs and far arm FORWARD toward screen LEFT. Frames2-4 both move smoothly toward middle. Frames5-8 near arm moves FORWARD across the visible side of belly toward screen LEFT, while far arm moves BACK behind ribs toward screen RIGHT. Frame9 near arm at full FORWARD extreme, far arm at full BACK extreme. Frames10-12 reverse toward middle. Frames13-16 near arm moves BACK and far arm FORWARD, smoothly approaching frame1. Make the near arm's upper arm and bent forearm visibly change angle across the entire arc. Far arm and brown fist also visibly travel, never stay pinned. Show the far back fist peeking beyond the rear silhouette in the appropriate half of cycle, and far forward fist beyond the front silhouette in the opposite half. Hands remain anatomically attached to their respective shoulders, exactly TWO arms and TWO hands, no duplicated fists, no motion trails or blur. Both hands should be visually distinguishable through the cycle, each follows its own arc instead of being an identical static hand symbol. Preserve original head/body/leg pixels as closely as possible. Full body with all hands and feet fully contained in each equal cell, no grid lines, text, props, shadows or extra elements. Pure white background, crisp high quality smooth 3D CGI edges. Highest available resolution.",
+      "workspaceSource": "Source/naiwa-run-arms-white.png",
+      "frameCount": 16,
+      "generatedOrigin": "/Users/wangzihao/.codex/generated_images/01a22b70-1e75-7782-8edf-1bd2e8925779/exec-af46d688-ae9d-4a09-822d-e73ae5f857b9.png"
+    }
+  ]
+}

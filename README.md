@@ -12,7 +12,8 @@
 - Finder 右键菜单：运行一次 App 后自动注册“让奶蛙吃掉它”服务。
 - 可选 Finder Sync 扩展：把入口提升到 Finder 顶层右键菜单。
 - 菜单栏常驻：不占用 Dock，左击奶蛙头像打开主窗口，右击可打开菜单或退出。
-- 完整动画流程：走近目标、确认、吞下文件图标、蹲伏、起身大笑并跑出屏幕。
+- 完整动画流程：从左侧走近目标、正视用户并指向文件、等待确认、吞下文件图标并额外进行两轮鼓腮咀嚼、蹲伏、起身大笑并从右侧走出屏幕。
+- 统一 3D 素材：八组透明动作，行走采用原版八个关键姿势，其余每组 16 帧，使用 384×416 的统一分帧画布。
 - 支持文件与文件夹：可以从 App 选择、拖入，或直接从 Finder 右键召唤。
 - 安全删除：目标只会移入废纸篓，可以恢复，不会执行永久删除。
 - 多屏幕与 Finder 定位：从右键菜单启动时，会在目标所在屏幕和位置播放动画。
@@ -44,9 +45,9 @@ Windows 10/11 客户端位于 `Windows/`，使用 Python + PyQt6 和现有奶蛙
 brew install xcodegen
 ```
 
-## 安装 v1.0
+## 安装 v1.1
 
-从 [GitHub Releases](https://github.com/Waiting923/naiwadeleter/releases/tag/v1.0) 下载 `NaiwaDeleter-v1.0.dmg`，打开后将 `NaiwaDeleter.app` 拖到「应用程序」。安装包包含 Apple 芯片与 Intel 两种架构，适用于 macOS 14 或更新版本。
+从 [GitHub Releases](https://github.com/Waiting923/naiwadeleter/releases/tag/v1.1) 下载 `NaiwaDeleter-v1.1.dmg`，打开后将 `NaiwaDeleter.app` 拖到「应用程序」。安装包包含 Apple 芯片与 Intel 两种架构，适用于 macOS 14 或更新版本。
 
 ## 构建与安装
 
@@ -89,6 +90,12 @@ open MonsterDeleter.xcodeproj
 
 如果服务没有立即出现，请重新启动 Finder，或注销并重新登录当前账户后再试。
 
+自动定位需要在系统设置的“隐私与安全性 → 辅助功能”中允许“奶蛙吃文件”（NaiwaDeleter）。
+程序按文件完整路径匹配 Finder 的实际图标，并在该图标所在屏幕播放动画。
+目标图标不可见时会自动在 Finder 中显示并选中它，再读取真实图标位置。
+权限不足或定位失败时会显示原因，并提供设置或重试入口。
+确认提示优先显示在奶蛙下方，屏幕底部空间不足时移到上方。
+
 ### 方法二：顶层 Finder 右键菜单
 
 1. 左击菜单栏的奶蛙头像打开 App。
@@ -102,7 +109,7 @@ macOS 要求用户手动授权 Finder 扩展，第三方 App 无法静默绕过�
 
 1. 左击菜单栏的奶蛙头像。
 2. 点击“选择目标”，或把文件、文件夹拖入窗口。
-3. 在全屏瞄准界面点击目标图标所在位置。
+3. App 自动读取目标图标位置，必要时在 Finder 中显示并选中目标。
 4. 等奶蛙到达后点击“吃掉它”。
 
 右击菜单栏图标可以打开 App 或退出常驻进程。
@@ -163,7 +170,11 @@ project.yml              # XcodeGen 工程配置
 
 Swift 源码使用 [MIT License](LICENSE)。
 
-奶蛙精灵图使用 [NaiWa-Wallpaper](https://github.com/Nailong-Studio/NaiWa-Wallpaper) 收藏的透明桌宠帧，原作者为 [lin-alg/NaiLoong](https://github.com/lin-alg/NaiLoong)。进食帧已水平镜像。
+当前八组 3D 动作参考 [NaiWa-Wallpaper](https://github.com/Nailong-Studio/NaiWa-Wallpaper) 收藏的奶蛙桌宠素材生成，原参考素材作者包括 [lin-alg/NaiLoong](https://github.com/lin-alg/NaiLoong)。白底源图和提示词保存在 `Resources/NaiwaHD/`，透明分帧图位于 `Resources/Naiwa/`。
+
+使用 `uv run Scripts/prepare-hd-sprites.py` 可重新处理白底源图，并在 `Output/` 生成动作预览。源图单格约 300×328，抠图后统一缩放到 384×416 画布，并以头顶部的刚性轮廓稳定主体位置。蹲下、大笑和转身的主动位移按平滑轨迹保留。
+
+行走和跑步进一步校正躯干角度与缩放，脚部保留独立步态，进出均复用行走素材，以原版 8 帧/秒播放。macOS 的屏幕位移按刷新时刻计算。
 
 旧版怪兽动画和音频来自 [531149627/MonsterDeleter](https://github.com/531149627/MonsterDeleter)。该仓库没有提供开源许可证或明确的再分发授权，因此：
 
@@ -180,3 +191,5 @@ Swift 源码使用 [MIT License](LICENSE)。
 - macOS 版本：[frankorbit](https://github.com/frankorbit)
 
 欢迎提交 Issue 和 Pull Request，一起完善动画、适配和交互体验。
+
+macOS 支持在 Finder 中多选文件/文件夹后调用“让奶蛙吃掉它”，也支持一次拖入或选择多个目标。奶蛙自动定位输入列表中第一个目标的图标，一次确认后将整批目标移入废纸篓，再完成蹲伏、大笑和离开动作。重复路径会去重；同时选中的文件夹及其子项由文件夹一并移入。若处理中发生错误，会显示已完成数量并停止处理其余目标。

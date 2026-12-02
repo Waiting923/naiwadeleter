@@ -8,7 +8,8 @@ import SwiftUI
 final class MonsterDeleterStore {
   private(set) var phase: MonsterScenePhase = .targeting
   private(set) var targetPoint = CGPoint.zero
-  private(set) var monsterPosition = CGPoint.zero
+  private var settledPosition = CGPoint.zero
+  private var movement: Movement?
   private(set) var monsterAnimation: SpriteAnimation?
   private(set) var errorMessage: String?
   private(set) var canvasSize = CGSize.zero
@@ -26,20 +27,37 @@ final class MonsterDeleterStore {
 
   static let mouthOpensAfter: TimeInterval = 0.25
   static let swallowDelay: TimeInterval = 0.50
-  static let poopDropDelay: TimeInterval = 0.75
+  static let poopDropDelay: TimeInterval = 0.8
   static let poopFallDuration: TimeInterval = 0.32
   static let confirmationHeight: CGFloat = 124
   static let confirmationGap: CGFloat = 10
   static let confirmationBottomInset: CGFloat = 16
   private let monsterHeight: CGFloat = 215
-  private let mouthAnchor = CGPoint(x: 65.0 / 160, y: 35.0 / 208)
+  private let mouthAnchor = CGPoint(x: 0.70, y: 0.25)
+
+  private struct Movement {
+    let origin: CGPoint
+    let destination: CGPoint
+    let startedAt: TimeInterval
+    let duration: TimeInterval
+  }
+
+  var monsterPosition: CGPoint {
+    guard let movement else { return settledPosition }
+    let elapsed = ProcessInfo.processInfo.systemUptime - movement.startedAt
+    let progress = min(1, max(0, elapsed / movement.duration))
+    return CGPoint(
+      x: movement.origin.x + (movement.destination.x - movement.origin.x) * progress,
+      y: movement.origin.y + (movement.destination.y - movement.origin.y) * progress
+    )
+  }
 
   init(
     target: DestructionTarget,
     trashService: FileTrashServiceProtocol = FileTrashService(),
     audioService: AudioServiceProtocol = AudioService(),
     walkingDuration: TimeInterval = 2.4,
-    runningDuration: TimeInterval = 1.4,
+    runningDuration: TimeInterval = 2.4,
     onFinished: @escaping @MainActor () -> Void
   ) {
     self.target = target
@@ -75,12 +93,11 @@ final class MonsterDeleterStore {
     self.canvasSize = canvasSize
     targetPoint = point
     phase = .walking
-    monsterAnimation = SpriteAnimation(asset: .walk, loops: true)
+    monsterAnimation = SpriteAnimation(asset: .walk, framesPerSecond: 8, loops: true)
 
-    let confirmationSpace = Self.confirmationGap + Self.confirmationHeight + Self.confirmationBottomInset
-    let maximumY = max(0, canvasSize.height - monsterSize.height - confirmationSpace)
+    let maximumY = max(0, canvasSize.height - monsterSize.height)
     let y = min(max(0, point.y - monsterSize.height * mouthAnchor.y), maximumY)
-    monsterPosition = CGPoint(x: -monsterSize.width, y: y)
+    settledPosition = CGPoint(x: -monsterSize.width, y: y)
     audioService.playBackgroundMusic()
   }
 
@@ -91,7 +108,13 @@ final class MonsterDeleterStore {
     sequenceTask = Task { [weak self] in
       guard let self else { return }
       guard await walkMonster(to: destinationX) else { return }
-      monsterAnimation = SpriteAnimation(asset: .lookAround, loops: false)
+      let pointing = SpriteAnimation(asset: .pointFile, frameIndices: Array(3...15), framesPerSecond: 16, loops: false)
+      monsterAnimation = pointing
+      phase = .pointingAtFile
+      guard await pause(for: .seconds(pointing.duration)) else { return }
+      if let lastFrame = pointing.frameIndices.last {
+        monsterAnimation = SpriteAnimation(asset: .pointFile, frameIndices: [lastFrame], loops: false)
+      }
       phase = .awaitingConfirmation
     }
   }
@@ -101,8 +124,8 @@ final class MonsterDeleterStore {
 
     let eating = SpriteAnimation(
       asset: .eat,
-      frameIndices: [0, 1, 2, 2, 0, 0],
-      framesPerSecond: 8,
+      frameIndices: SpriteAnimation.eatingFrameIndices,
+      framesPerSecond: 12,
       loops: false
     )
     monsterAnimation = eating
@@ -111,12 +134,19 @@ final class MonsterDeleterStore {
       guard let self, await pause(for: .seconds(Self.swallowDelay)) else { return }
 
       isCommittingTrash = true
+      var completed = 0
+      let urls = target.trashURLs
       do {
-        try await trashService.trash(target.url)
+        for url in urls {
+          try await trashService.trash(url)
+          completed += 1
+        }
       } catch {
         isCommittingTrash = false
         audioService.stopAll()
-        errorMessage = error.localizedDescription
+        errorMessage = target.urls.count > 1
+          ? "已移入废纸篓 \(completed)/\(urls.count) 项，其余目标未继续处理。\n\(error.localizedDescription)"
+          : error.localizedDescription
         monsterAnimation = SpriteAnimation(asset: .idle, frameIndices: [0], loops: false)
         phase = .failed
         return
@@ -138,15 +168,13 @@ final class MonsterDeleterStore {
   private func playExitSequence() async {
     let squat = SpriteAnimation(
       asset: .squat,
-      frameIndices: [0, 1, 2, 3, 4, 5, 5, 5, 5, 5, 6, 7],
-      framesPerSecond: 8,
+      framesPerSecond: 10,
       loops: false
     )
     monsterAnimation = squat
     phase = .squatting
     guard await pause(for: .seconds(squat.duration)) else { return }
 
-    // The source GIF displays each of its 25 frames for 90 ms.
     let laugh = SpriteAnimation(asset: .laugh, framesPerSecond: 1 / 0.09, loops: false)
     monsterAnimation = laugh
     phase = .laughing
@@ -156,9 +184,9 @@ final class MonsterDeleterStore {
 
   private func runAway() async {
     phase = .runningAway
-    monsterAnimation = SpriteAnimation(asset: .run, framesPerSecond: 10, loops: true)
-    let destination = CGPoint(x: -monsterSize.width, y: monsterPosition.y)
-    let duration = min(runningDuration, Double(abs(monsterPosition.x - destination.x)) / 650)
+    monsterAnimation = SpriteAnimation(asset: .walk, framesPerSecond: 8, loops: true)
+    let destination = CGPoint(x: canvasSize.width + monsterSize.width, y: monsterPosition.y)
+    let duration = min(runningDuration, Double(abs(monsterPosition.x - destination.x)) / 300)
     guard await moveMonster(to: destination, duration: duration) else { return }
     finish()
   }
@@ -178,29 +206,20 @@ final class MonsterDeleterStore {
   }
 
   private func moveMonster(to destination: CGPoint, duration: TimeInterval) async -> Bool {
-    let initialPosition = monsterPosition
     guard duration > 0 else {
-      monsterPosition = destination
+      settledPosition = destination
       return true
     }
-
-    let startedAt = ProcessInfo.processInfo.systemUptime
-    while !Task.isCancelled {
-      let elapsed = ProcessInfo.processInfo.systemUptime - startedAt
-      let progress = min(1, elapsed / duration)
-      monsterPosition = CGPoint(
-        x: initialPosition.x + (destination.x - initialPosition.x) * progress,
-        y: initialPosition.y + (destination.y - initialPosition.y) * progress
-      )
-
-      if progress >= 1 {
-        return true
-      }
-
-      guard await pause(for: .milliseconds(16)) else { return false }
-    }
-
-    return false
+    movement = Movement(
+      origin: monsterPosition,
+      destination: destination,
+      startedAt: ProcessInfo.processInfo.systemUptime,
+      duration: duration
+    )
+    let completed = await pause(for: .seconds(duration))
+    settledPosition = completed ? destination : monsterPosition
+    movement = nil
+    return completed
   }
 
   private func pause(for duration: Duration) async -> Bool {

@@ -13,6 +13,7 @@ struct MonsterDeleterStoreTests {
 
     store.confirmDestruction()
     #expect(store.phase == .eating)
+    #expect(store.monsterAnimation?.frameIndices == SpriteAnimation.eatingFrameIndices)
     store.cancel()
     try await Task.sleep(for: .milliseconds(600))
 
@@ -20,7 +21,7 @@ struct MonsterDeleterStoreTests {
   }
 
   @Test
-  func repeatedConfirmationTrashesOnceThenSquatsLaughsAndRunsLeft() async throws {
+  func repeatedConfirmationTrashesOnceThenSquatsLaughsAndWalksRight() async throws {
     let trash = RecordingTrashService()
     let store = makeStore(trash: trash)
     try await walkToConfirmation(store)
@@ -30,15 +31,15 @@ struct MonsterDeleterStoreTests {
     store.confirmDestruction()
     #expect(await trash.count == 0)
 
-    let deadline = ContinuousClock.now + .seconds(6)
+    let deadline = ContinuousClock.now + .seconds(9)
     while store.phase != .squatting && ContinuousClock.now < deadline {
       try await Task.sleep(for: .milliseconds(20))
     }
     try #require(store.phase == .squatting)
     let squat = try #require(store.monsterAnimation)
     #expect(squat.asset == .squat)
-    #expect(squat.frameIndex(at: squat.startedAt.addingTimeInterval(MonsterDeleterStore.poopDropDelay)) == 5)
-    #expect(squat.frameIndex(at: squat.startedAt.addingTimeInterval(MonsterDeleterStore.poopDropDelay + MonsterDeleterStore.poopFallDuration)) == 5)
+    #expect(squat.frameIndex(at: squat.startedAt.addingTimeInterval(MonsterDeleterStore.poopDropDelay)) == 8)
+    #expect(squat.frameIndex(at: squat.startedAt.addingTimeInterval(MonsterDeleterStore.poopDropDelay + MonsterDeleterStore.poopFallDuration)) == 11)
 
     while store.phase != .laughing && ContinuousClock.now < deadline {
       try await Task.sleep(for: .milliseconds(20))
@@ -54,9 +55,11 @@ struct MonsterDeleterStoreTests {
       try await Task.sleep(for: .milliseconds(20))
     }
     #expect(store.phase == .runningAway)
+    #expect(store.monsterAnimation?.framesPerSecond == 8)
+    #expect(store.monsterAnimation?.asset == .walk)
     #expect(await trash.count == 1)
     try await Task.sleep(for: .milliseconds(60))
-    #expect(store.monsterPosition.x < x)
+    #expect(store.monsterPosition.x > x)
     store.cancel()
   }
 
@@ -76,11 +79,13 @@ struct MonsterDeleterStoreTests {
   ) async throws {
     store.lockTarget(at: targetPoint, canvasSize: CGSize(width: 1_200, height: 800))
     store.monsterDidAppear()
-    let deadline = ContinuousClock.now + .seconds(2)
+    let deadline = ContinuousClock.now + .seconds(4)
     while store.phase != .awaitingConfirmation && ContinuousClock.now < deadline {
       try await Task.sleep(for: .milliseconds(20))
     }
     try #require(store.phase == .awaitingConfirmation)
+    #expect(store.monsterAnimation?.asset == .pointFile)
+    #expect(store.monsterAnimation?.frameIndices == [15])
   }
 
   @Test
@@ -95,15 +100,14 @@ struct MonsterDeleterStoreTests {
   }
 
   @Test
-  func reservesSpaceForConfirmationBelowAFrogNearTheBottom() {
+  func confirmationDoesNotPushFrogAwayFromLowerScreenTarget() {
     let store = makeStore(trash: RecordingTrashService())
     let canvas = CGSize(width: 1_200, height: 800)
-    store.lockTarget(at: CGPoint(x: 400, y: 795), canvasSize: canvas)
+    store.lockTarget(at: CGPoint(x: 400, y: 600), canvasSize: canvas)
 
-    let confirmationBottom = store.monsterPosition.y + store.monsterSize.height
-      + MonsterDeleterStore.confirmationGap + MonsterDeleterStore.confirmationHeight
-    #expect(confirmationBottom <= canvas.height - MonsterDeleterStore.confirmationBottomInset)
-    #expect(store.targetPoint.y == 795)
+    #expect(store.mouthPoint.y == 600)
+    #expect(store.monsterPosition.y + store.monsterSize.height <= canvas.height)
+    #expect(store.targetPoint.y == 600)
     store.cancel()
   }
 
@@ -141,6 +145,29 @@ struct MonsterDeleterStoreTests {
     #expect(traveledFraction > 0.3)
     #expect(traveledFraction < 0.75)
     store.cancel()
+  }
+
+  @Test
+  func displayPositionTracksTimeDuringDelayedTimerDelivery() async throws {
+    let store = MonsterDeleterStore(
+      target: DestructionTarget(url: URL(fileURLWithPath: "/tmp/motion-test"), displayName: "motion-test"),
+      trashService: MonsterDeleterStoreTrashServiceStub(),
+      audioService: MonsterDeleterStoreAudioServiceSpy(),
+      walkingDuration: 2,
+      onFinished: {}
+    )
+    store.lockTarget(at: CGPoint(x: 700, y: 300), canvasSize: CGSize(width: 1_200, height: 800))
+    store.monsterDidAppear()
+    try await Task.sleep(for: .milliseconds(20))
+    let distance = samplePositionDuringMainThreadDelay(store)
+    store.cancel()
+    #expect(distance > 10)
+  }
+
+  private func samplePositionDuringMainThreadDelay(_ store: MonsterDeleterStore) -> CGFloat {
+    let before = store.monsterPosition.x
+    Thread.sleep(forTimeInterval: 0.06)
+    return store.monsterPosition.x - before
   }
 }
 

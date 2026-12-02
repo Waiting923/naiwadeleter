@@ -3,6 +3,7 @@ import Foundation
 
 enum AppRoute: Equatable, Sendable {
   case trash(URL, screenPoint: CGPoint?)
+  case trashBatch([URL], screenPoint: CGPoint?)
 
   init?(url: URL) {
     guard url.scheme?.lowercased() == "monsterdeleter",
@@ -22,6 +23,10 @@ enum AppRoute: Equatable, Sendable {
       nil
     }
 
-    self = .trash(URL(fileURLWithPath: path), screenPoint: screenPoint)
+    let paths = components.queryItems?.filter { $0.name == "path" }.compactMap(\.value) ?? [path]
+    guard paths.allSatisfy({ !$0.isEmpty }) else { return nil }
+    let urls = paths.map { URL(fileURLWithPath: $0) }
+    self = urls.count == 1 ? .trash(urls[0], screenPoint: screenPoint)
+      : .trashBatch(urls, screenPoint: screenPoint)
   }
 }

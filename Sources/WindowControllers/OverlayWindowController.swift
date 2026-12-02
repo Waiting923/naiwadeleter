@@ -4,13 +4,13 @@ import SwiftUI
 @MainActor
 final class OverlayWindowController: NSWindowController {
   private let store: MonsterDeleterStore
-  private let initialTargetPoint: CGPoint?
+  private let initialTargetPoint: CGPoint
   private let canvasSize: CGSize
 
   init(
     target: DestructionTarget,
     screen: NSScreen,
-    initialScreenPoint: CGPoint? = nil,
+    initialScreenPoint: CGPoint,
     onFinished: @escaping @MainActor () -> Void
   ) {
     let panel = EscapeHandlingPanel(
@@ -33,12 +33,10 @@ final class OverlayWindowController: NSWindowController {
 
     self.store = store
     self.canvasSize = screen.frame.size
-    self.initialTargetPoint = initialScreenPoint.map { point in
-      CGPoint(
-        x: min(max(0, point.x - screen.frame.minX), screen.frame.width),
-        y: min(max(0, screen.frame.maxY - point.y), screen.frame.height)
-      )
-    }
+    self.initialTargetPoint = CGPoint(
+      x: min(max(0, initialScreenPoint.x - screen.frame.minX), screen.frame.width),
+      y: min(max(0, screen.frame.maxY - initialScreenPoint.y), screen.frame.height)
+    )
 
     panel.onEscape = { [weak store] in
       store?.cancel()
@@ -52,9 +50,7 @@ final class OverlayWindowController: NSWindowController {
     super.showWindow(sender)
     window?.makeKeyAndOrderFront(sender)
 
-    if let initialTargetPoint {
-      store.lockTarget(at: initialTargetPoint, canvasSize: canvasSize)
-    }
+    store.lockTarget(at: initialTargetPoint, canvasSize: canvasSize)
   }
 
   @available(*, unavailable)

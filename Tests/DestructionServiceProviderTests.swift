@@ -9,7 +9,7 @@ struct DestructionServiceProviderTests {
   func routesSingleFinderURL() {
     let target = URL(fileURLWithPath: "/tmp/monster-target.txt")
     let mouseLocation = CGPoint(x: 240, y: 360)
-    var receivedURL: URL?
+    var receivedURL: [URL]?
     var receivedPoint: CGPoint?
     let provider = DestructionServiceProvider(
       invocationLocationProvider: { mouseLocation }
@@ -25,15 +25,14 @@ struct DestructionServiceProviderTests {
     provider.summonMonster(pasteboard, userData: nil, error: &serviceError)
 
     #expect(serviceError == nil)
-    #expect(receivedURL == target)
+    #expect(receivedURL == [target])
     #expect(receivedPoint == mouseLocation)
   }
 
   @Test
-  func rejectsMultipleFinderURLs() {
-    let provider = DestructionServiceProvider { _, _ in
-      Issue.record("多选目标不应启动怪兽流程。")
-    }
+  func routesMultipleFinderURLsInOrder() {
+    var received: [URL] = []
+    let provider = DestructionServiceProvider { urls, _ in received = urls }
     let pasteboard = NSPasteboard(name: .init("MonsterDeleterTests.MultipleURLs"))
     pasteboard.clearContents()
     let urls = [
@@ -45,7 +44,8 @@ struct DestructionServiceProviderTests {
     var serviceError: NSString?
     provider.summonMonster(pasteboard, userData: nil, error: &serviceError)
 
-    #expect(serviceError != nil)
+    #expect(serviceError == nil)
+    #expect(received == urls.map { $0 as URL })
   }
 
   @Test

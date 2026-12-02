@@ -22,11 +22,6 @@ struct TargetingOverlayView: View {
         Color.black.opacity(0.005)
           .allowsHitTesting(false)
 
-        if store.phase == .targeting {
-          targetingLayer(size: proxy.size)
-            .transition(.opacity)
-        }
-
         poopDropLayer
         monsterLayer
         swallowedFileLayer
@@ -43,45 +38,8 @@ struct TargetingOverlayView: View {
     }
     .background(Color.clear)
     .task {
-      await frameProvider.prepare([.lookAround, .idle, .eat, .squat, .laugh, .run])
+      await frameProvider.prepare([.pointFile, .idle, .eat, .squat, .laugh])
     }
-  }
-
-  private func targetingLayer(size: CGSize) -> some View {
-    ZStack {
-      if let image = backgroundImage {
-        Image(nsImage: image)
-          .resizable()
-          .scaledToFill()
-          .opacity(0.34)
-      } else {
-        Color.black.opacity(0.48)
-      }
-
-      Color.black.opacity(0.22)
-
-      VStack(spacing: 12) {
-        Text("告诉奶蛙文件在哪里")
-          .font(.system(size: 34, weight: .black, design: .rounded))
-        Text(store.target.displayName)
-          .font(.title3.weight(.semibold))
-          .lineLimit(1)
-          .padding(.horizontal, 18)
-          .padding(.vertical, 9)
-          .background(.ultraThinMaterial, in: Capsule())
-        Text("点击文件图标所在位置 · Esc 取消")
-          .foregroundStyle(.secondary)
-      }
-      .foregroundStyle(.white)
-      .shadow(color: .black.opacity(0.65), radius: 10, y: 3)
-
-      TargetingCursorView()
-        .contentShape(Rectangle())
-        .onTapGesture(coordinateSpace: .local) { point in
-          store.lockTarget(at: point, canvasSize: size)
-        }
-    }
-    .frame(width: size.width, height: size.height)
   }
 
   @ViewBuilder
@@ -90,23 +48,23 @@ struct TargetingOverlayView: View {
       SpriteSheetView(
         animation: animation,
         displayHeight: store.monsterSize.height,
-        frameProvider: frameProvider
-      )
-        .frame(width: store.monsterSize.width, height: store.monsterSize.height)
-        .position(
-          x: store.monsterPosition.x + store.monsterSize.width / 2,
-          y: store.monsterPosition.y + store.monsterSize.height / 2
-        )
-        .task {
-          do {
-            try await Task.sleep(for: .milliseconds(100))
-          } catch {
-            return
-          }
-
-          guard !Task.isCancelled else { return }
-          store.monsterDidAppear()
+        frameProvider: frameProvider,
+        position: {
+          let origin = store.monsterPosition
+          let size = store.monsterSize
+          return CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
         }
+      )
+      .task {
+        do {
+          try await Task.sleep(for: .milliseconds(100))
+        } catch {
+          return
+        }
+
+        guard !Task.isCancelled else { return }
+        store.monsterDidAppear()
+      }
     }
   }
 
@@ -148,8 +106,8 @@ struct TargetingOverlayView: View {
           let progress = min(dropTime / MonsterDeleterStore.poopFallDuration, 1)
           let fall = progress * progress
           let size = store.monsterSize
-          let x = store.monsterPosition.x + size.width * (0.87 + 0.10 * progress)
-          let y = store.monsterPosition.y + size.height * (0.77 + 0.16 * fall)
+          let x = store.monsterPosition.x + size.width * (0.28 - 0.06 * progress)
+          let y = store.monsterPosition.y + size.height * (0.78 + 0.15 * fall)
 
           Text("💩")
             .font(.system(size: 25))
@@ -166,9 +124,9 @@ struct TargetingOverlayView: View {
   private var confirmationLayer: some View {
     VStack(spacing: 14) {
       VStack(spacing: 4) {
-        Text("奶蛙要吃掉这个目标吗？")
+        Text(store.target.urls.count == 1 ? "奶蛙要吃掉这个目标吗？" : "奶蛙要吃掉这 \(store.target.urls.count) 个目标吗？")
           .font(.system(size: 20, weight: .bold, design: .rounded))
-        Text(store.target.displayName)
+        Text(store.target.confirmationName)
           .font(.system(size: 15, weight: .semibold))
           .lineLimit(1)
           .truncationMode(.middle)
@@ -198,8 +156,7 @@ struct TargetingOverlayView: View {
     .frame(height: MonsterDeleterStore.confirmationHeight, alignment: .top)
     .position(
       x: confirmationX,
-      y: store.monsterPosition.y + store.monsterSize.height
-        + MonsterDeleterStore.confirmationGap + MonsterDeleterStore.confirmationHeight / 2
+      y: confirmationY
     )
   }
 
@@ -232,9 +189,13 @@ struct TargetingOverlayView: View {
     return min(max(inset, desired), store.canvasSize.width - inset)
   }
 
-  private var backgroundImage: NSImage? {
-    let url = Bundle.main.url(forResource: "targeting-background", withExtension: "png", subdirectory: "Images")
-      ?? Bundle.main.url(forResource: "targeting-background", withExtension: "png")
-    return url.flatMap(NSImage.init(contentsOf:))
+  private var confirmationY: CGFloat {
+    let height = MonsterDeleterStore.confirmationHeight
+    let gap = MonsterDeleterStore.confirmationGap
+    let below = store.monsterPosition.y + store.monsterSize.height + gap + height / 2
+    let bottom = store.canvasSize.height - MonsterDeleterStore.confirmationBottomInset
+    if below + height / 2 <= bottom { return below }
+    return max(height / 2, store.monsterPosition.y - gap - height / 2)
   }
+
 }

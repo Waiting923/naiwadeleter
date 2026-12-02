@@ -1,0 +1,50 @@
+{
+  "cellWidth": 384,
+  "cellHeight": 416,
+  "rows": 4,
+  "actions": {
+    "walk": {
+      "frames": 8,
+      "columns": 4,
+      "rows": 2
+    },
+    "idle": {
+      "frames": 16,
+      "columns": 4,
+      "rows": 4
+    },
+    "look-around": {
+      "frames": 16,
+      "columns": 4,
+      "rows": 4
+    },
+    "point-file": {
+      "frames": 16,
+      "columns": 4,
+      "rows": 4
+    },
+    "eat": {
+      "frames": 16,
+      "columns": 4,
+      "rows": 4
+    },
+    "squat": {
+      "frames": 16,
+      "columns": 4,
+      "rows": 4
+    },
+    "laugh": {
+      "frames": 25,
+      "columns": 5,
+      "rows": 5
+    },
+    "run": {
+      "frames": 16,
+      "columns": 4,
+      "rows": 4
+    }
+  },
+  "background": "transparent",
+  "bodyAnchor": "crown",
+  "locomotion": "affine torso registration with articulated feet"
+}

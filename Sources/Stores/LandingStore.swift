@@ -7,12 +7,12 @@ final class LandingStore {
   private(set) var isChoosing = false
 
   private let fileSelectionService: FileSelectionServiceProtocol
-  private let onStart: @MainActor (URL) -> Void
+  private let onStart: @MainActor ([URL]) -> Void
   private let onOpenExtensionSettings: @MainActor () -> Void
 
   init(
     fileSelectionService: FileSelectionServiceProtocol = FileSelectionService(),
-    onStart: @escaping @MainActor (URL) -> Void,
+    onStart: @escaping @MainActor ([URL]) -> Void,
     onOpenExtensionSettings: @escaping @MainActor () -> Void
   ) {
     self.fileSelectionService = fileSelectionService
@@ -35,7 +35,12 @@ final class LandingStore {
   }
 
   func start(with url: URL) {
-    onStart(url)
+    onStart([url])
+  }
+
+  func start(with urls: [URL]) {
+    guard !urls.isEmpty else { return }
+    onStart(urls)
   }
 
   func openExtensionSettings() {

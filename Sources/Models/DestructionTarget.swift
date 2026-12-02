@@ -3,6 +3,19 @@ import Foundation
 struct DestructionTarget: Equatable, Sendable {
   let url: URL
   let displayName: String
+  var additionalURLs: [URL] = []
+
+  var urls: [URL] { [url] + additionalURLs }
+  var trashURLs: [URL] {
+    urls.filter { candidate in
+      !urls.contains { parent in
+        parent != candidate && candidate.path.hasPrefix(parent.path + "/")
+      }
+    }
+  }
+  var confirmationName: String {
+    urls.count == 1 ? displayName : "共 \(urls.count) 个目标：\(displayName) 等"
+  }
 }
 
 enum TargetValidationError: LocalizedError, Equatable {

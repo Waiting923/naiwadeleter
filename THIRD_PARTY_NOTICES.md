@@ -25,30 +25,40 @@ system UI Automation interfaces.
 
 ## Naiwa desktop sprites
 
-The walk, run, look-around, eating and squat sprites use the original PNG frames from the
+The original walk, run, look-around, eating and squat reference sprites come from the
 [NaiWa-Wallpaper desktop-pet collection](https://github.com/Nailong-Studio/NaiWa-Wallpaper/tree/main/pet),
 credited to [lin-alg/NaiLoong](https://github.com/lin-alg/NaiLoong) (linalg).
-The collection records these frames as MIT licensed. The app packs the PNGs
-onto uniform cells and mirrors the look-around and eating frames horizontally. The upstream
+The collection records these frames as MIT licensed. The upstream
 licence is included in `Resources/Naiwa/LICENSE-linalg.txt`.
 
-The look-around pose uses the exact source image
+The look-around reference uses the source image
 [`奶蛙-桌宠-张望-02.png`](https://github.com/Nailong-Studio/NaiWa-Wallpaper/blob/main/pet/奶蛙-桌宠-张望-02.png)
-(Git blob `926a848808d1ca5dc96ea5c02bc7073873bef397`). Its original 99×198 pixels
-are centered, bottom aligned on a transparent 160×208 canvas without mirroring.
-Both platforms load the resulting `naiwa-look-around.png`.
+(Git blob `926a848808d1ca5dc96ea5c02bc7073873bef397`).
 
 The [belly-laugh animation](https://github.com/Nailong-Studio/NaiWa-Wallpaper/blob/main/pet/奶蛙-桌宠-捧腹大笑.gif)
 is credited to [liaosongjie/Codex-Voice-Input](https://github.com/liaosongjie/Codex-Voice-Input).
 Its [pet asset notice](https://github.com/liaosongjie/Codex-Voice-Input/blob/main/assets/pet/ASSET-NOTICE.md)
-covers the original animation frames under the MIT license. The app packs the GIF frames into a sprite sheet at the original cadence. The license is included in
+covers the original animation frames under the MIT license. The license is included in
 `Resources/Naiwa/LICENSE-codex-voice-input.txt`.
 
-The app and menu bar icons are crops of the
+The current eight 3D animation sheets were generated with the built-in image generation
+tool using those original sprites and the generated character as visual references.
+White-background sources and generation prompts are kept in `Resources/NaiwaHD/`.
+`Scripts/prepare-hd-sprites.py` removes the white matte, aligns the full-body poses,
+and packs walking into eight, laughter into twenty-five, and other actions into sixteen transparent 384×416 cells in `Resources/Naiwa/`.
+The laughter action follows all 25 original GIF poses at 90 ms per frame, including the raised-hands/head-holding segment.
+Both clients use these prepared sheets, including the new pointing and puffed-cheek
+chewing sequences. The referenced character and artwork remain credited to their
+respective original authors.
+
+The app icon is a crop of the
 [NaiWa-Wallpaper bite-hand image](https://github.com/Nailong-Studio/NaiWa-Wallpaper/blob/main/emotes/奶蛙-咬手沉思.jpg).
 The collection’s asset record lists Baidu Images (i2.hdslb.com) as the
 source and marks the collected file as MIT.
 
 Windows `Resources/Naiwa.ico` contains the existing PNG icon representations
 from `Resources/MonsterDeleter.icns`, repackaged without image changes.
+The macOS menu bar icon uses the
+[NaiWa-Wallpaper double-V tongue image](https://github.com/Nailong-Studio/NaiWa-Wallpaper/blob/main/emotes/奶蛙-双V吐舌.png),
+with its outer white background removed and resized proportionally.
 The Windows tray uses the same `Resources/NaiwaStatus.png` as the macOS menu bar.

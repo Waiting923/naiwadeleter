@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var statusItem: NSStatusItem?
   private var statusItemMenu: NSMenu?
   private let overlayCoordinator = OverlayCoordinator()
+  private var presentationTask: Task<Void, Never>?
   private let finderInvocationLocationTracker = FinderInvocationLocationTracker()
   private lazy var destructionServiceProvider = DestructionServiceProvider(
     invocationLocationProvider: { [weak self] in
@@ -20,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ?? NSEvent.mouseLocation
     }
   ) { [weak self] url, point in
-    self?.presentTarget(url, initialScreenPoint: point, mode: .finderService)
+    self?.presentTargets(url, initialScreenPoint: point, mode: .finderService)
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -29,18 +30,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     finderInvocationLocationTracker.start()
     registerFinderService()
 
-    if let argumentURL = commandLineTargetURL() {
-      presentTarget(argumentURL)
-    }
+    let arguments = commandLineTargetURLs()
+    if !arguments.isEmpty { presentTargets(arguments) }
   }
 
   func applicationWillTerminate(_ notification: Notification) {
+    presentationTask?.cancel()
     finderInvocationLocationTracker.stop()
   }
 
   func application(_ application: NSApplication, open urls: [URL]) {
+    if !urls.isEmpty, urls.allSatisfy(\.isFileURL) {
+      presentTargets(urls)
+      return
+    }
     guard let route = urls.compactMap(AppRoute.init(url:)).first else { return }
     switch route {
+    case let .trashBatch(urls, screenPoint):
+      presentTargets(urls, initialScreenPoint: screenPoint, mode: .finderService)
     case let .trash(url, screenPoint):
       presentTarget(url, initialScreenPoint: screenPoint, mode: .finderService)
     }
@@ -49,6 +56,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func application(_ sender: NSApplication, openFile filename: String) -> Bool {
     presentTarget(URL(fileURLWithPath: filename))
     return true
+  }
+
+  func application(_ sender: NSApplication, openFiles filenames: [String]) {
+    presentTargets(filenames.map { URL(fileURLWithPath: $0) })
+    sender.reply(toOpenOrPrint: .success)
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -69,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if landingWindowController == nil {
       let store = LandingStore(
         onStart: { [weak self] url in
-          self?.presentTarget(url)
+          self?.presentTargets(url)
         },
         onOpenExtensionSettings: {
           FIFinderSyncController.showExtensionManagementInterface()
@@ -88,27 +100,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     initialScreenPoint: CGPoint? = nil,
     mode: InvocationMode = .interactive
   ) {
-    guard !overlayCoordinator.isPresenting else {
+    presentTargets([url], initialScreenPoint: initialScreenPoint, mode: mode)
+  }
+
+  private func presentTargets(
+    _ urls: [URL],
+    initialScreenPoint: CGPoint? = nil,
+    mode: InvocationMode = .interactive
+  ) {
+    guard presentationTask == nil, !overlayCoordinator.isPresenting else {
       NSSound.beep()
       return
     }
 
-    do {
-      try overlayCoordinator.present(
-        url: url,
-        initialScreenPoint: initialScreenPoint
-      ) { [weak self] in
-        self?.overlayDidFinish(mode: mode)
-      }
-      landingWindowController?.window?.orderOut(nil)
-      NSApp.activate(ignoringOtherApps: true)
-    } catch {
-      let alert = NSAlert(error: error)
-      alert.alertStyle = .warning
-      alert.runModal()
+    presentationTask = Task { [weak self] in
+      guard let self else { return }
+      do {
+        try await overlayCoordinator.present(
+          urls: urls,
+          initialScreenPoint: initialScreenPoint
+        ) { [weak self] in
+          self?.overlayDidFinish(mode: mode)
+        }
+        presentationTask = nil
+        landingWindowController?.window?.orderOut(nil)
+        NSApp.activate(ignoringOtherApps: true)
+      } catch {
+        guard !Task.isCancelled else {
+          presentationTask = nil
+          return
+        }
+        let needsPermission = (error as? FinderTargetLocationError) == .accessibilityPermissionRequired
+        let alert = NSAlert()
+        alert.messageText = "无法自动定位目标文件"
+        alert.informativeText = error.localizedDescription
+        alert.alertStyle = .warning
+        if needsPermission { alert.addButton(withTitle: "打开辅助功能设置") }
+        alert.addButton(withTitle: "重试")
+        alert.addButton(withTitle: "取消")
+        let response = alert.runModal()
+        presentationTask = nil
 
-      if mode == .interactive {
-        showLandingWindow()
+        if needsPermission, response == .alertFirstButtonReturn {
+          if let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(settingsURL)
+          }
+          return
+        }
+        let retryResponse: NSApplication.ModalResponse = needsPermission
+          ? .alertSecondButtonReturn : .alertFirstButtonReturn
+        if response == retryResponse {
+          presentTargets(urls, initialScreenPoint: initialScreenPoint, mode: mode)
+        } else if mode == .interactive {
+          showLandingWindow()
+        }
       }
     }
   }
@@ -140,11 +185,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     showLandingWindow()
   }
 
-  private func commandLineTargetURL() -> URL? {
+  private func commandLineTargetURLs() -> [URL] {
     ProcessInfo.processInfo.arguments
       .dropFirst()
       .map(URL.init(fileURLWithPath:))
-      .first(where: { FileManager.default.fileExists(atPath: $0.path) })
+      .filter { FileManager.default.fileExists(atPath: $0.path) }
   }
 
   private func installMainMenu() {
@@ -168,7 +213,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     if let iconURL = Bundle.main.url(forResource: "NaiwaStatus", withExtension: "png"),
        let icon = NSImage(contentsOf: iconURL) {
-      icon.size = NSSize(width: 18, height: 18)
+      let aspectRatio = icon.size.width / max(icon.size.height, 1)
+      icon.size = NSSize(width: 18 * aspectRatio, height: 18)
       icon.isTemplate = false
       button.image = icon
       button.imageScaling = .scaleProportionallyDown

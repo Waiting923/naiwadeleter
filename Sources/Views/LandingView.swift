@@ -26,7 +26,7 @@ struct LandingView: View {
   private var hero: some View {
     VStack(spacing: 10) {
       SpriteSheetView(
-        animation: SpriteAnimation(asset: .idle, loops: false),
+        animation: SpriteAnimation(asset: .idle, loops: true),
         displayHeight: 84,
         frameProvider: SpriteSheetFrameCache()
       )
@@ -47,7 +47,7 @@ struct LandingView: View {
       Image(systemName: "scope")
         .font(.system(size: 28, weight: .semibold))
         .foregroundStyle(.red)
-      Text("把文件或文件夹拖到这里")
+      Text("把一个或多个文件、文件夹拖到这里")
         .font(.headline)
       Button(store.isChoosing ? "正在选择…" : "选择目标") {
         store.chooseTarget()
@@ -65,8 +65,8 @@ struct LandingView: View {
         .strokeBorder(isDropTargeted ? Color.red : Color.white.opacity(0.16), style: StrokeStyle(lineWidth: 1.5, dash: [7]))
     }
     .dropDestination(for: URL.self) { urls, _ in
-      guard let url = urls.first, url.isFileURL else { return false }
-      store.start(with: url)
+      guard !urls.isEmpty, urls.allSatisfy(\.isFileURL) else { return false }
+      store.start(with: urls)
       return true
     } isTargeted: { targeted in
       isDropTargeted = targeted

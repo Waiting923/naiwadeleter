@@ -5,11 +5,17 @@ from PyQt6.QtCore import QTimer, pyqtSignal
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import QLabel
 
-LAYOUTS = {'walk': (8, 1), 'idle': (3, 1), 'look-around': (1, 1),
-           'eat': (5, 1), 'squat': (8, 1), 'laugh': (5, 5), 'run': (8, 1)}
-FRAME_SEQUENCES = {'eat': [0, 1, 2, 2, 0, 0],
-                   'squat': [0, 1, 2, 3, 4, 5, 5, 5, 5, 5, 6, 7]}
-FRAME_INTERVALS = {'laugh': 90, 'run': 100}
+LAYOUTS = dict.fromkeys(('walk', 'idle', 'look-around', 'point-file', 'eat', 'squat', 'laugh', 'run'), (4, 4))
+LAYOUTS['walk'] = (4, 2)
+LAYOUTS['laugh'] = (5, 5)
+FRAME_INTERVALS = {'walk': 125, 'look-around': 63, 'point-file': 63,
+                   'eat': 83, 'squat': 100, 'laugh': 90, 'run': 50}
+DISPLAY_SIZE = (192, 208)
+MOUTH_ANCHOR = (0.70, 0.25)
+FRAME_SEQUENCES = {
+    'point-file': list(range(3, 16)),
+    'eat': list(range(13)) + [8, 9, 10, 11, 12, 11, 10, 9] * 2 + [13, 14, 15],
+}
 
 
 def resource_dir() -> Path:
@@ -23,6 +29,7 @@ class Sprite(QLabel):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setScaledContents(True)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.advance)
         self.frames = []
@@ -37,10 +44,10 @@ class Sprite(QLabel):
         w, h = sheet.width() // cols, sheet.height() // rows
         self.frames = [sheet.copy(c * w, r * h, w, h) for r in range(rows) for c in range(cols)]
         if name in FRAME_SEQUENCES:
-            self.frames = [self.frames[i] for i in FRAME_SEQUENCES[name]]
+            self.frames = [self.frames[index] for index in FRAME_SEQUENCES[name]]
         self.index, self.loop = 0, loop
         self.setPixmap(self.frames[0])
-        self.resize(w, h)
+        self.resize(*DISPLAY_SIZE)
         self.show()
         self.timer.start(FRAME_INTERVALS.get(name, 125))
 

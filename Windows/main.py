@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QVBoxLa
 from PyQt6.QtCore import QFileInfo
 
 from core import validate_target, trash_target
-from sprites import Sprite, resource_dir
+from sprites import Sprite, resource_dir, MOUTH_ANCHOR, LAYOUTS
 from shell_menu import set_context_menu
 from effects import Poop
 from location import locate_target, physical_to_logical
@@ -130,13 +130,13 @@ class Overlay(QWidget):
 
     def arrived(self):
         if self.phase == 'walking':
-            self.await_confirmation()
+            self.phase = 'pointing'
+            self.sprite.play('point-file')
         elif self.phase == 'running':
             self.close()
 
     def await_confirmation(self):
         self.phase = 'confirm'
-        self.sprite.play('look-around')
         self.caption.setText(f'让奶蛙吃掉这个目标？\n{self.target}\n目标会移入回收站。')
         self.confirm.show()
         self.panel.adjustSize()
@@ -149,7 +149,8 @@ class Overlay(QWidget):
         self.cancel.setEnabled(False)
         self.caption.setText('奶蛙开吃了…')
         self.sprite.play('eat')
-        mouth = self.sprite.pos() + QPoint(65,35)
+        mouth = self.sprite.pos() + QPoint(round(self.sprite.width() * MOUTH_ANCHOR[0]),
+                                          round(self.sprite.height() * MOUTH_ANCHOR[1]))
         self.swallow_motion.setStartValue(self.source_rect)
         self.swallow_motion.setEndValue(QRect(mouth.x()-2,mouth.y()-2,4,4))
         self.worker = Recycler(self.target, self)
@@ -169,7 +170,9 @@ class Overlay(QWidget):
             self.recycle_done(error)
 
     def animation_finished(self):
-        if self.phase == 'eating':
+        if self.phase == 'pointing':
+            self.await_confirmation()
+        elif self.phase == 'eating':
             self.phase = 'recycling'
             self.caption.setText('正在移入回收站，请稍候…')
             self.sprite.play('idle', True)
@@ -180,9 +183,9 @@ class Overlay(QWidget):
             self.sprite.play('laugh')
         elif self.phase == 'laughing':
             self.phase = 'running'
-            self.sprite.play('run', True)
-            destination_x = -self.sprite.width()
-            self.movement.setDuration(max(1, min(1400, round(abs(self.sprite.x() - destination_x) / 650 * 1000))))
+            self.sprite.play('walk', True)
+            destination_x = self.width() + self.sprite.width()
+            self.movement.setDuration(max(1, min(2400, round(abs(self.sprite.x() - destination_x) / 300 * 1000))))
             self.movement.setStartValue(self.sprite.pos())
             self.movement.setEndValue(QPoint(destination_x, self.sprite.y()))
             self.movement.start()
@@ -199,16 +202,16 @@ class Overlay(QWidget):
             self.icon.hide()
             self.caption.setText(f'已移入回收站：{self.target.name}')
             self.sprite.play('squat')
-            self.poop_timer.start(750)
+            self.poop_timer.start(800)
         self.panel.adjustSize()
 
     def drop_poop(self):
         if self.phase != 'squatting':
             return
         # Match the Mac drop position relative to the sprite's rear.
-        start = QPoint(self.sprite.x() + round(self.sprite.width() * 0.87) - self.poop.width() // 2,
-                       self.sprite.y() + round(self.sprite.height() * 0.77) - self.poop.height() // 2)
-        end = QPoint(self.sprite.x() + round(self.sprite.width() * 0.97) - self.poop.width() // 2,
+        start = QPoint(self.sprite.x() + round(self.sprite.width() * 0.28) - self.poop.width() // 2,
+                       self.sprite.y() + round(self.sprite.height() * 0.78) - self.poop.height() // 2)
+        end = QPoint(self.sprite.x() + round(self.sprite.width() * 0.22) - self.poop.width() // 2,
                      self.sprite.y() + round(self.sprite.height() * 0.93) - self.poop.height() // 2)
         self.poop.move(start)
         self.poop.show()
@@ -403,7 +406,7 @@ def main():
         from send2trash.win.modern import send2trash
         from shell_menu import launch_command
         launch_command()
-        for name in ('walk', 'idle', 'look-around', 'eat', 'squat', 'laugh', 'run'):
+        for name in LAYOUTS:
             window.preview.play(name)
         window.preview.timer.stop()
         return 0

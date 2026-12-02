@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtTest import QTest
 from PyQt6.QtGui import QCloseEvent
 from unittest.mock import Mock
-from sprites import Sprite, LAYOUTS
+from sprites import Sprite, LAYOUTS, MOUTH_ANCHOR, FRAME_SEQUENCES
 from main import Overlay, Landing
 
 app = QApplication.instance() or QApplication([])
@@ -56,8 +56,8 @@ class UITests(unittest.TestCase):
                 self.assertFalse(overlay.icon.isHidden())
                 overlay.swallow_animation.setCurrentTime(500)
                 self.assertLess(overlay.icon.width(), 8)
-                self.assertLess(abs(overlay.icon.geometry().center().x() - 185), 4)
-                self.assertLess(abs(overlay.icon.geometry().center().y() - 285), 4)
+                self.assertLess(abs(overlay.icon.geometry().center().x() - (120 + round(overlay.sprite.width() * MOUTH_ANCHOR[0]))), 4)
+                self.assertLess(abs(overlay.icon.geometry().center().y() - (250 + round(overlay.sprite.height() * MOUTH_ANCHOR[1]))), 4)
                 overlay.phase = 'failed'
                 overlay.close()
 
@@ -68,7 +68,7 @@ class UITests(unittest.TestCase):
             overlay.sprite.move(250, 200)
             overlay.recycle_done('')
             self.assertTrue(overlay.poop.isHidden())
-            QTest.qWait(850)
+            QTest.qWait(920)
             self.assertFalse(overlay.poop.isHidden())
             self.assertEqual(overlay.poop_animation.duration(), 320)
             self.assertGreater(overlay.poop_animation.endValue().y(), overlay.poop_animation.startValue().y())
@@ -89,7 +89,7 @@ class UITests(unittest.TestCase):
         sprite = Sprite()
         for name, (cols, rows) in LAYOUTS.items():
             sprite.play(name)
-            expected = {'eat': 6, 'squat': 12}.get(name, cols * rows)
+            expected = len(FRAME_SEQUENCES.get(name, range(cols * rows)))
             self.assertEqual(len(sprite.frames), expected)
             self.assertFalse(sprite.pixmap().isNull())
             for _ in range(expected):
@@ -99,12 +99,11 @@ class UITests(unittest.TestCase):
 
     def test_mac_animation_cadence(self):
         sprite = Sprite()
-        for name, interval in [('walk', 125), ('eat', 125), ('squat', 125), ('laugh', 90), ('run', 100)]:
+        for name, interval in [('walk', 125), ('eat', 83), ('squat', 100), ('laugh', 90), ('run', 50)]:
             sprite.play(name)
             self.assertEqual(sprite.timer.interval(), interval)
         sprite.play('eat')
-        self.assertEqual(sprite.frames[2].toImage(), sprite.frames[3].toImage())
-        self.assertEqual(sprite.frames[0].toImage(), sprite.frames[-1].toImage())
+        self.assertEqual(len(sprite.frames), 32)
         sprite.close()
 
     def test_cancel_stops_animation(self):
@@ -115,12 +114,27 @@ class UITests(unittest.TestCase):
             self.assertFalse(overlay.sprite.timer.isActive())
             self.assertEqual(overlay.movement.state().value, 0)
 
-    def test_run_leaves_to_left_like_mac(self):
+    def test_points_and_holds_before_confirmation(self):
+        with tempfile.TemporaryDirectory() as d:
+            overlay = Overlay(Path(d), app.primaryScreen())
+            overlay.movement.stop()
+            overlay.arrived()
+            self.assertEqual(overlay.phase, 'pointing')
+            self.assertTrue(overlay.confirm.isHidden())
+            for _ in range(13):
+                overlay.sprite.advance()
+            self.assertEqual(overlay.phase, 'confirm')
+            self.assertEqual(overlay.sprite.index, 12)
+            self.assertFalse(overlay.sprite.timer.isActive())
+            overlay.close()
+
+    def test_walk_leaves_to_right_like_mac(self):
         with tempfile.TemporaryDirectory() as d:
             overlay = Overlay(Path(d), app.primaryScreen())
             overlay.phase = 'laughing'
             overlay.animation_finished()
-            self.assertLess(overlay.movement.endValue().x(), 0)
+            self.assertGreater(overlay.movement.endValue().x(), overlay.width())
+            self.assertEqual(overlay.sprite.timer.interval(), 125)
             overlay.close()
 
     def test_confirmation_and_failure(self):

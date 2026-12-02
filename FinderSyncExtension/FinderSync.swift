@@ -11,7 +11,7 @@ final class FinderSync: FIFinderSync {
 
   override func menu(for menuKind: FIMenuKind) -> NSMenu? {
     guard menuKind == .contextualMenuForItems,
-          FIFinderSyncController.default().selectedItemURLs()?.count == 1
+          !(FIFinderSyncController.default().selectedItemURLs() ?? []).isEmpty
     else {
       return nil
     }
@@ -30,15 +30,14 @@ final class FinderSync: FIFinderSync {
 
   @objc
   private func summonMonster(_ sender: NSMenuItem) {
-    guard let target = FIFinderSyncController.default().selectedItemURLs()?.first else { return }
+    guard let targets = FIFinderSyncController.default().selectedItemURLs(), !targets.isEmpty else { return }
     let invocationLocation = (sender.representedObject as? NSValue)?.pointValue
       ?? NSEvent.mouseLocation
 
     var components = URLComponents()
     components.scheme = "monsterdeleter"
     components.host = "trash"
-    components.queryItems = [
-      URLQueryItem(name: "path", value: target.path),
+    components.queryItems = targets.map { URLQueryItem(name: "path", value: $0.path) } + [
       URLQueryItem(name: "x", value: String(Double(invocationLocation.x))),
       URLQueryItem(name: "y", value: String(Double(invocationLocation.y))),
     ]

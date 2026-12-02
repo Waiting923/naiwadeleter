@@ -20,6 +20,8 @@ targets:
       - path: Sources
       - path: Resources
         buildPhase: resources
+        excludes:
+          - NaiwaHD
     dependencies:
       - target: MonsterDeleterFinderSync
         embed: true
@@ -36,8 +38,8 @@ targets:
         CFBundleDisplayName: 奶蛙吃文件
         CFBundleIconFile: MonsterDeleter
         CFBundleName: NaiwaDeleter
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.1.0"
+        CFBundleVersion: "2"
         LSApplicationCategoryType: public.app-category.utilities
         LSUIElement: true
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
@@ -76,8 +78,8 @@ targets:
       path: Generated/MonsterDeleterFinderSync-Info.plist
       properties:
         CFBundleDisplayName: 奶蛙 Finder 扩展
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.1.0"
+        CFBundleVersion: "2"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.FinderSync
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync

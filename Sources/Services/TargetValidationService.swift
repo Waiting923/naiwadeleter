@@ -43,3 +43,16 @@ struct TargetValidationService: TargetValidationServiceProtocol {
     return Set(paths.map { URL(fileURLWithPath: $0).standardizedFileURL })
   }
 }
+
+// Validate the whole request before resolving a location or opening an overlay.
+extension TargetValidationServiceProtocol {
+  func validate(_ urls: [URL]) throws -> DestructionTarget {
+    guard !urls.isEmpty else { throw TargetValidationError.doesNotExist }
+    var seen = Set<URL>()
+    let validated = try urls.map { try validate($0) }
+      .filter { seen.insert($0.url).inserted }
+    var target = validated[0]
+    target.additionalURLs = validated.dropFirst().map(\.url)
+    return target
+  }
+}
